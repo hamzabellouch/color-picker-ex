@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Color Picker",
-  "version": "1.0.0",
+  "version": "1.5.0",
   "description": "Precise color eyedropper with live cursor preview, shades bar, and customizable color formats for Chromium and Firefox.",
   "browser_specific_settings": {
     "gecko": {

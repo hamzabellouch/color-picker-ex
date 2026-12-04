@@ -26,7 +26,8 @@ extAPI.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.action === 'REQUEST_CAPTURE') {
     (async () => {
       try {
-        const dataUrl = await extAPI.tabs.captureVisibleTab(null, { format: 'png' });
+        const windowId = sender.tab?.windowId ?? null;
+        const dataUrl = await extAPI.tabs.captureVisibleTab(windowId, { format: 'png' });
         sendResponse({ success: true, dataUrl });
       } catch (err) {
         console.error('Failed to capture visible tab:', err);
@@ -36,6 +37,21 @@ extAPI.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true; // Keep message channel open for async response
   }
 });
+
+/**
+ * Shows a temporary ERR badge on the extension action icon
+ */
+async function showErrorBadge(tabId) {
+  try {
+    await extAPI.action.setBadgeText({ tabId, text: 'ERR' });
+    await extAPI.action.setBadgeBackgroundColor({ tabId, color: '#e06c75' });
+    setTimeout(async () => {
+      try {
+        await extAPI.action.setBadgeText({ tabId, text: '' });
+      } catch (_) {}
+    }, 3000);
+  } catch (_) {}
+}
 
 /**
  * Initiates the eyedropper picker on a given tab
@@ -50,15 +66,7 @@ async function initiatePicker(tabId, url) {
     url.startsWith('view-source:') ||
     url.includes('addons.mozilla.org')
   ) {
-    try {
-      await extAPI.action.setBadgeText({ tabId, text: 'ERR' });
-      await extAPI.action.setBadgeBackgroundColor({ tabId, color: '#e06c75' });
-      setTimeout(async () => {
-        try {
-          await extAPI.action.setBadgeText({ tabId, text: '' });
-        } catch (_) {}
-      }, 3000);
-    } catch (_) {}
+    await showErrorBadge(tabId);
     return;
   }
 
@@ -83,5 +91,6 @@ async function initiatePicker(tabId, url) {
     }
   } catch (err) {
     console.error('Failed to initiate color picker:', err);
+    await showErrorBadge(tabId);
   }
 }

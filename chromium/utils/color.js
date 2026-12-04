@@ -58,7 +58,7 @@ export function rgbToHsl(r, g, b) {
     h /= 6;
   }
 
-  const hDeg = Math.round(h * 360);
+  const hDeg = Math.round(h * 360) % 360;
   const sPct = Math.round(s * 100);
   const lPct = Math.round(l * 100);
 
@@ -97,7 +97,7 @@ export function rgbToHsv(r, g, b) {
     h /= 6;
   }
 
-  const hDeg = Math.round(h * 360);
+  const hDeg = Math.round(h * 360) % 360;
   const sPct = Math.round(s * 100);
   const vPct = Math.round(v * 100);
 

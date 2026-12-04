@@ -44,7 +44,165 @@
     { id: 'HEX_HASH', name: 'HEX with #', enabled: false, example: '#ffe4b5' },
   ];
   let colorFormats = [...DEFAULT_FORMATS];
-  let currentCardView = 'picker'; // 'picker' | 'settings' | 'add_format'
+  let currentCardView = 'picker'; // 'picker' | 'settings'
+  let currentSettingsTab = 'formats'; // 'formats' | 'language' | 'theme'
+  let currentLanguage = 'en'; // 'en' | 'ar' | 'fr'
+  let currentTheme = 'system'; // 'system' | 'dark' | 'light'
+
+  const I18N = {
+    en: {
+      appTitle: 'Color Picker',
+      closeEsc: 'Close (Esc)',
+      pick: 'Pick',
+      settingsTitle: 'Settings',
+      settingsBtnTitle: 'Settings',
+      backToPicker: 'Back to Picker',
+      tabLanguage: 'Language',
+      tabFormats: 'Color formats',
+      tabTheme: 'Theme',
+      tabAbout: 'About',
+      aboutSub: 'Stay connected and follow us on',
+      languageHeading: 'Display Language',
+      languageSub: 'Choose the interface language for the picker',
+      langEn: 'English',
+      langEnDesc: 'Left-to-right (LTR)',
+      langAr: 'العربية (Arabic)',
+      langArDesc: 'Right-to-left (RTL)',
+      langFr: 'Français (French)',
+      langFrDesc: 'Left-to-right (LTR)',
+      formatsHeading: 'Color formats',
+      formatsSub: 'Configure the color formats (edit, delete, hide, reorder them)',
+      addNewFormat: 'Add new format',
+      noFormatsEnabled: 'No formats enabled. Click settings ⚙️ to enable formats.',
+      copyToClipboard: 'Copy to clipboard',
+      copiedPrefix: 'Copied',
+      copyFailed: 'Failed to copy to clipboard',
+      captureFailed: 'Failed to capture screen',
+      screenshotFailed: 'Failed to load screenshot',
+      optionsTitle: 'Options',
+      themeHeading: 'Appearance',
+      themeSub: 'Choose between Dark, Light, or System theme',
+      themeDark: 'Dark',
+      themeDarkDesc: 'Comfortable low-light dark interface',
+      themeLight: 'Light',
+      themeLightDesc: 'Clean bright interface for daylight',
+      themeSystem: 'System',
+      themeSystemDesc: 'Follow your OS appearance preference',
+      promptFormatAction: (name, isCustom) =>
+        `Format: ${name}\n1. Type "top" to move to top\n${isCustom ? '2. Type "delete" to delete format\n' : ''}3. Type "copy" to copy sample value`,
+      promptFormatName: 'Enter format name (e.g. RGBA Float, Swift UIColor):',
+      promptFormatTemplate: 'Enter format template using {r}, {g}, {b}, or {hex}:\nExample: rgba({r}, {g}, {b}, 1.0)',
+    },
+    ar: {
+      appTitle: 'منتقي الألوان',
+      closeEsc: 'إغلاق (Esc)',
+      pick: 'التقاط',
+      settingsTitle: 'الإعدادات',
+      settingsBtnTitle: 'الإعدادات',
+      backToPicker: 'العودة للمنتقي',
+      tabLanguage: 'اللغة',
+      tabFormats: 'صيغ الألوان',
+      tabTheme: 'المظهر',
+      tabAbout: 'حول',
+      aboutSub: 'تواصل معنا وتابعنا على',
+      languageHeading: 'لغة العرض',
+      languageSub: 'اختر لغة واجهة منتقي الألوان',
+      langEn: 'English (الإنجليزية)',
+      langEnDesc: 'من اليسار إلى اليمين (LTR)',
+      langAr: 'العربية',
+      langArDesc: 'من اليمين إلى اليسار (RTL)',
+      langFr: 'Français (الفرنسية)',
+      langFrDesc: 'من اليسار إلى اليمين (LTR)',
+      formatsHeading: 'صيغ الألوان',
+      formatsSub: 'تخصيص صيغ الألوان (تفعيل، حذف، نسخ، أو تقديم للأعلى)',
+      addNewFormat: 'إضافة صيغة',
+      noFormatsEnabled: 'لا توجد صيغ مفعّلة. اضغط على الإعدادات ⚙️ لتفعيل الصيغ.',
+      copyToClipboard: 'نسخ إلى الحافظة',
+      copiedPrefix: 'تم نسخ',
+      copyFailed: 'تعذّر النسخ إلى الحافظة',
+      captureFailed: 'تعذّر التقاط الشاشة',
+      screenshotFailed: 'تعذّر تحميل لقطة الشاشة',
+      optionsTitle: 'خيارات',
+      themeHeading: 'المظهر (الوضع)',
+      themeSub: 'اختر بين الوضع الداكن أو المنير أو حسب النظام',
+      themeDark: 'الوضع الداكن',
+      themeDarkDesc: 'واجهة داكنة مريحة للإضاءة المنخفضة',
+      themeLight: 'الوضع المنير',
+      themeLightDesc: 'واجهة ساطعة وواضحة للإضاءة النهارية',
+      themeSystem: 'حسب النظام',
+      themeSystemDesc: 'يتبع إعدادات مظهر نظام التشغيل تلقائياً',
+      promptFormatAction: (name, isCustom) =>
+        `الصيغة: ${name}\n1. اكتب "top" لنقلها للأعلى\n${isCustom ? '2. اكتب "delete" لحذف الصيغة\n' : ''}3. اكتب "copy" لنسخ القيمة التجريبية`,
+      promptFormatName: 'أدخل اسم الصيغة (مثال: RGBA Float):',
+      promptFormatTemplate: 'أدخل القالب باستخدام {r}, {g}, {b}, أو {hex}:\nمثال: rgba({r}, {g}, {b}, 1.0)',
+    },
+    fr: {
+      appTitle: 'Sélecteur de couleur',
+      closeEsc: 'Fermer (Esc)',
+      pick: 'Capturer',
+      settingsTitle: 'Paramètres',
+      settingsBtnTitle: 'Paramètres',
+      backToPicker: 'Retour au sélecteur',
+      tabLanguage: 'Langue',
+      tabFormats: 'Formats',
+      tabTheme: 'Thème',
+      tabAbout: 'À propos',
+      aboutSub: 'Restez connecté et suivez-nous sur',
+      languageHeading: 'Langue d’affichage',
+      languageSub: 'Choisissez la langue de l’interface',
+      langEn: 'English (Anglais)',
+      langEnDesc: 'De gauche à droite (LTR)',
+      langAr: 'العربية (Arabe)',
+      langArDesc: 'De droite à gauche (RTL)',
+      langFr: 'Français',
+      langFrDesc: 'De gauche à droite (LTR)',
+      formatsHeading: 'Formats de couleur',
+      formatsSub: 'Configurer les formats (activer, supprimer, copier, réorganiser)',
+      addNewFormat: 'Ajouter un format',
+      noFormatsEnabled: 'Aucun format activé. Ouvrez les paramètres ⚙️ pour en activer.',
+      copyToClipboard: 'Copier dans le presse-papiers',
+      copiedPrefix: 'Copié',
+      copyFailed: 'Échec de la copie dans le presse-papiers',
+      captureFailed: 'Échec de la capture d’écran',
+      screenshotFailed: 'Échec du chargement de la capture',
+      optionsTitle: 'Options',
+      themeHeading: 'Apparence',
+      themeSub: 'Choisissez entre le thème Système, Sombre ou Clair',
+      themeDark: 'Sombre',
+      themeDarkDesc: 'Interface sombre confortable en faible luminosité',
+      themeLight: 'Clair',
+      themeLightDesc: 'Interface claire adaptée à la lumière du jour',
+      themeSystem: 'Système',
+      themeSystemDesc: 'Suit automatiquement les préférences de votre OS',
+      promptFormatAction: (name, isCustom) =>
+        `Format : ${name}\n1. Tapez "top" pour placer en haut\n${isCustom ? '2. Tapez "delete" pour supprimer\n' : ''}3. Tapez "copy" pour copier un exemple`,
+      promptFormatName: 'Entrez le nom du format (ex. : RGBA Float) :',
+      promptFormatTemplate: 'Entrez le modèle avec {r}, {g}, {b}, ou {hex} :\nExemple : rgba({r}, {g}, {b}, 1.0)',
+    },
+  };
+
+  function t(key) {
+    return (I18N[currentLanguage] && I18N[currentLanguage][key]) || I18N.en[key] || key;
+  }
+
+  function getEffectiveTheme() {
+    if (currentTheme === 'system') {
+      return window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    }
+    return currentTheme === 'light' ? 'light' : 'dark';
+  }
+
+  function applyThemeAndDirection() {
+    const effective = getEffectiveTheme();
+    const isLight = effective === 'light';
+    const dir = currentLanguage === 'ar' ? 'rtl' : 'ltr';
+    if (shadowHost) {
+      shadowHost.classList.toggle('theme-light', isLight);
+    }
+    if (cardContainerEl) {
+      cardContainerEl.setAttribute('dir', dir);
+    }
+  }
 
   // Canvas & screenshot for pixel sampling
   let screenshotCanvas = null;
@@ -69,21 +227,48 @@
   let cardContainerEl = null;
 
   // Load preferences from chrome.storage
-  chrome.storage.local.get(['recentHistory', 'colorFormats'], (res) => {
-    if (res.recentHistory && Array.isArray(res.recentHistory) && res.recentHistory.length > 0) {
-      recentHistory = res.recentHistory;
-    }
-    if (res.colorFormats && Array.isArray(res.colorFormats)) {
-      const savedMap = new Map(res.colorFormats.map((f) => [f.id, f.enabled]));
-      colorFormats = DEFAULT_FORMATS.map((df) => ({
-        ...df,
-        enabled: savedMap.has(df.id) ? savedMap.get(df.id) : df.enabled,
-      }));
-      // Keep any custom user-added formats
-      const customFormats = res.colorFormats.filter((f) => f.id.startsWith('CUSTOM_'));
-      colorFormats.push(...customFormats);
-    }
+  const storageReady = new Promise((resolve) => {
+    chrome.storage.local.get(['recentHistory', 'colorFormats', 'language', 'theme'], (res) => {
+      if (res.recentHistory && Array.isArray(res.recentHistory) && res.recentHistory.length > 0) {
+        recentHistory = res.recentHistory;
+      }
+      if (res.colorFormats && Array.isArray(res.colorFormats)) {
+        const savedMap = new Map(res.colorFormats.map((f) => [f.id, f.enabled]));
+        colorFormats = DEFAULT_FORMATS.map((df) => ({
+          ...df,
+          enabled: savedMap.has(df.id) ? savedMap.get(df.id) : df.enabled,
+        }));
+        // Keep any custom user-added formats
+        const customFormats = res.colorFormats.filter((f) => f.id.startsWith('CUSTOM_'));
+        colorFormats.push(...customFormats);
+      }
+      if (res.language === 'ar' || res.language === 'en' || res.language === 'fr') {
+        currentLanguage = res.language;
+      }
+      if (res.theme === 'dark' || res.theme === 'light' || res.theme === 'system') {
+        currentTheme = res.theme;
+      }
+      applyThemeAndDirection();
+      resolve();
+    });
   });
+
+  if (window.matchMedia) {
+    window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
+      if (currentTheme === 'system') {
+        applyThemeAndDirection();
+      }
+    });
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
 
   // --- COLOR MATH UTILITIES ---
   function rgbToHex(r, g, b, withHash = false) {
@@ -115,7 +300,7 @@
       }
       h /= 6;
     }
-    const hDeg = Math.round(h * 360);
+    const hDeg = Math.round(h * 360) % 360;
     const sPct = Math.round(s * 100);
     const lPct = Math.round(l * 100);
     return `hsl(${hDeg}, ${sPct}%, ${lPct}%)`;
@@ -137,7 +322,7 @@
       }
       h /= 6;
     }
-    const hDeg = Math.round(h * 360);
+    const hDeg = Math.round(h * 360) % 360;
     const sPct = Math.round(s * 100);
     const vPct = Math.round(v * 100);
     return `hsv(${hDeg}, ${sPct}%, ${vPct}%)`;
@@ -369,17 +554,22 @@
     shadowRoot.appendChild(cardContainerEl);
 
     document.documentElement.appendChild(shadowHost);
+    applyThemeAndDirection();
 
     // Event listeners for overlay
     pickerOverlayEl.addEventListener('mousemove', onOverlayMouseMove);
     pickerOverlayEl.addEventListener('click', onOverlayClick);
+    pickerOverlayEl.addEventListener('wheel', (e) => e.preventDefault(), { passive: false });
     pickerOverlayEl.addEventListener('contextmenu', (e) => {
       e.preventDefault();
       stopPicking();
     });
 
-    // Global keydown (Esc to cancel)
+    // Global keydown (Esc to cancel) and resize guard
     window.addEventListener('keydown', onKeyDown, true);
+    window.addEventListener('resize', () => {
+      if (isPicking) stopPicking();
+    });
 
     // Window mousemove / mouseup for card dragging
     window.addEventListener('mousemove', onCardDragMove);
@@ -389,6 +579,66 @@
   // --- STYLES INJECTION (SHADOW DOM) ---
   function getStyles() {
     return `
+      :host {
+        --cp-bg-card: #181b22;
+        --cp-bg-header: #161920;
+        --cp-bg-surface: #21262d;
+        --cp-bg-surface-hover: #262c35;
+        --cp-bg-btn-hover: #282e38;
+        --cp-bg-copy-hover: #30363d;
+        --cp-bg-shades: #0d1117;
+        --cp-bg-badge: #1b2028;
+        --cp-border: #2d333b;
+        --cp-border-subtle: #242931;
+        --cp-border-hover: #3b434f;
+        --cp-border-badge: #363d49;
+        --cp-text-primary: #f0f6fc;
+        --cp-text-heading: #e6edf3;
+        --cp-text-muted: #8b949e;
+        --cp-text-strong: #ffffff;
+        --cp-accent: #388bfd;
+        --cp-accent-teal: #76c3cb;
+        --cp-accent-teal-hover: #8dd6df;
+        --cp-accent-teal-fg: #0d1117;
+        --cp-switch-off: #30363d;
+        --cp-switch-knob: #c9d1d9;
+        --cp-scroll-thumb: #30363d;
+        --cp-scroll-thumb-hover: #484f58;
+        --cp-shadow-card: 0 20px 48px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.05);
+        --cp-shadow-badge: 0 10px 28px rgba(0, 0, 0, 0.6), 0 0 1px rgba(255, 255, 255, 0.15);
+        --cp-swatch-border: rgba(255, 255, 255, 0.15);
+      }
+
+      :host(.theme-light) {
+        --cp-bg-card: #ffffff;
+        --cp-bg-header: #f6f8fa;
+        --cp-bg-surface: #f6f8fa;
+        --cp-bg-surface-hover: #eef1f4;
+        --cp-bg-btn-hover: #e6ebf1;
+        --cp-bg-copy-hover: #dfe5ec;
+        --cp-bg-shades: #f6f8fa;
+        --cp-bg-badge: #ffffff;
+        --cp-border: #d0d7de;
+        --cp-border-subtle: #d8dee4;
+        --cp-border-hover: #afb8c1;
+        --cp-border-badge: #d0d7de;
+        --cp-text-primary: #1f2328;
+        --cp-text-heading: #1f2328;
+        --cp-text-muted: #656d76;
+        --cp-text-strong: #1f2328;
+        --cp-accent: #0969da;
+        --cp-accent-teal: #0969da;
+        --cp-accent-teal-hover: #0550ae;
+        --cp-accent-teal-fg: #ffffff;
+        --cp-switch-off: #afb8c1;
+        --cp-switch-knob: #ffffff;
+        --cp-scroll-thumb: #c8d1da;
+        --cp-scroll-thumb-hover: #afb8c1;
+        --cp-shadow-card: 0 16px 40px rgba(31, 35, 40, 0.18), 0 0 0 1px rgba(31, 35, 40, 0.08);
+        --cp-shadow-badge: 0 10px 24px rgba(31, 35, 40, 0.18), 0 0 1px rgba(31, 35, 40, 0.12);
+        --cp-swatch-border: rgba(31, 35, 40, 0.18);
+      }
+
       * {
         box-sizing: border-box;
         margin: 0;
@@ -421,10 +671,10 @@
         align-items: center;
         gap: 10px;
         padding: 6px 12px 6px 7px;
-        background: #1b2028;
-        border: 1px solid #363d49;
+        background: var(--cp-bg-badge);
+        border: 1px solid var(--cp-border-badge);
         border-radius: 10px;
-        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6), 0 0 1px rgba(255, 255, 255, 0.15);
+        box-shadow: var(--cp-shadow-badge);
         pointer-events: none;
         z-index: 101;
         opacity: 0;
@@ -440,13 +690,13 @@
         width: 28px;
         height: 28px;
         border-radius: 6px;
-        border: 1px solid rgba(255, 255, 255, 0.18);
-        box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.3);
+        border: 1px solid var(--cp-swatch-border);
+        box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15);
         flex-shrink: 0;
       }
 
       .cp-badge-text {
-        color: #ffffff;
+        color: var(--cp-text-strong);
         font-size: 14.5px;
         font-weight: 600;
         letter-spacing: 0.3px;
@@ -458,11 +708,11 @@
       .cp-card {
         position: fixed;
         width: 360px;
-        background: #181b22;
-        border: 1px solid #2d333b;
+        background: var(--cp-bg-card);
+        border: 1px solid var(--cp-border);
         border-radius: 12px;
-        box-shadow: 0 20px 48px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.05);
-        color: #f0f6fc;
+        box-shadow: var(--cp-shadow-card);
+        color: var(--cp-text-primary);
         pointer-events: auto;
         z-index: 102;
         overflow: hidden;
@@ -486,8 +736,8 @@
         align-items: center;
         justify-content: space-between;
         padding: 10px 14px;
-        border-bottom: 1px solid #242931;
-        background: #161920;
+        border-bottom: 1px solid var(--cp-border-subtle);
+        background: var(--cp-bg-header);
         cursor: grab;
       }
 
@@ -501,11 +751,11 @@
         gap: 8px;
         font-size: 13.5px;
         font-weight: 600;
-        color: #e6edf3;
+        color: var(--cp-text-heading);
       }
 
       .cp-title-icon {
-        color: #388bfd;
+        color: var(--cp-accent);
         display: flex;
         align-items: center;
       }
@@ -522,7 +772,7 @@
       .cp-close-btn, .cp-icon-btn {
         background: transparent;
         border: none;
-        color: #8b949e;
+        color: var(--cp-text-muted);
         cursor: pointer;
         padding: 5px;
         border-radius: 6px;
@@ -533,8 +783,8 @@
       }
 
       .cp-close-btn:hover, .cp-icon-btn:hover {
-        background: #282e38;
-        color: #ffffff;
+        background: var(--cp-bg-btn-hover);
+        color: var(--cp-text-strong);
       }
 
       /* Toolbar Row */
@@ -550,9 +800,9 @@
         display: inline-flex;
         align-items: center;
         gap: 7px;
-        background: #21262d;
-        border: 1px solid #30363d;
-        color: #e6edf3;
+        background: var(--cp-bg-surface);
+        border: 1px solid var(--cp-border);
+        color: var(--cp-text-heading);
         font-size: 13px;
         font-weight: 500;
         padding: 6px 14px;
@@ -562,8 +812,8 @@
       }
 
       .cp-pick-btn:hover {
-        background: #2a313c;
-        border-color: #484f58;
+        background: var(--cp-bg-surface-hover);
+        border-color: var(--cp-border-hover);
       }
 
       .cp-pick-btn:active {
@@ -585,7 +835,7 @@
         border-radius: 50%;
         cursor: pointer;
         transition: transform 0.15s ease, box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-        border: 1px solid rgba(255, 255, 255, 0.15);
+        border: 1px solid var(--cp-swatch-border);
         position: relative;
         flex-shrink: 0;
       }
@@ -595,7 +845,7 @@
       }
 
       .cp-swatch-circle.active {
-        box-shadow: 0 0 0 2.5px #181b22, 0 0 0 4.5px #388bfd;
+        box-shadow: 0 0 0 2.5px var(--cp-bg-card), 0 0 0 4.5px var(--cp-accent);
         transform: scale(1.05);
       }
 
@@ -613,8 +863,8 @@
         flex-direction: column;
         border-radius: 6px;
         overflow: hidden;
-        border: 1px solid #30363d;
-        background: #0d1117;
+        border: 1px solid var(--cp-border);
+        background: var(--cp-bg-shades);
         flex-shrink: 0;
       }
 
@@ -634,7 +884,7 @@
         content: '';
         position: absolute;
         inset: 0;
-        border: 1.5px solid rgba(255, 255, 255, 0.4);
+        border: 1.5px solid rgba(255, 255, 255, 0.5);
       }
 
       /* Right Formats Column */
@@ -651,16 +901,16 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        background: #21262d;
-        border: 1px solid #2d333b;
+        background: var(--cp-bg-surface);
+        border: 1px solid var(--cp-border);
         border-radius: 8px;
         padding: 9px 12px;
         transition: background 0.15s, border-color 0.15s;
       }
 
       .cp-format-row:hover {
-        background: #252b34;
-        border-color: #3b434f;
+        background: var(--cp-bg-surface-hover);
+        border-color: var(--cp-border-hover);
       }
 
       .cp-format-info {
@@ -673,22 +923,24 @@
       .cp-format-label {
         font-size: 12.5px;
         font-weight: 600;
-        color: #8b949e;
+        color: var(--cp-text-muted);
         min-width: 42px;
       }
 
       .cp-format-value {
         font-size: 13.5px;
         font-weight: 500;
-        color: #f0f6fc;
+        color: var(--cp-text-primary);
         word-break: break-all;
         font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+        direction: ltr;
+        unicode-bidi: isolate;
       }
 
       .cp-copy-btn {
         background: transparent;
         border: none;
-        color: #8b949e;
+        color: var(--cp-text-muted);
         cursor: pointer;
         padding: 6px;
         border-radius: 6px;
@@ -700,8 +952,8 @@
       }
 
       .cp-copy-btn:hover {
-        background: #30363d;
-        color: #ffffff;
+        background: var(--cp-bg-copy-hover);
+        color: var(--cp-text-strong);
       }
 
       .cp-copy-btn:active {
@@ -724,9 +976,39 @@
         font-weight: 600;
         padding: 5px 12px;
         border-radius: 20px;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
         pointer-events: none;
         animation: cpToastFade 1.6s forwards;
+      }
+
+      .cp-toast.error {
+        background: #da3633;
+      }
+
+      /* Card Footer */
+      .cp-footer {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 7px 14px 10px 14px;
+        border-top: 1px solid var(--cp-border-subtle);
+        font-size: 11.5px;
+        color: var(--cp-text-muted);
+        direction: ltr;
+        unicode-bidi: isolate;
+      }
+
+      .cp-footer-link {
+        color: var(--cp-text-muted);
+        text-decoration: none;
+        font-weight: 600;
+        cursor: pointer;
+        transition: color 0.15s;
+      }
+
+      .cp-footer-link:hover {
+        color: var(--cp-accent);
+        text-decoration: underline;
       }
 
       @keyframes cpToastFade {
@@ -736,38 +1018,91 @@
         100% { opacity: 0; transform: translate(-50%, -4px); }
       }
 
-      /* --- SETTINGS VIEW ("Color formats" - Image 3) --- */
+      /* --- SETTINGS VIEW (Language | Color formats | Theme) --- */
       .cp-settings-header {
         display: flex;
-        align-items: flex-start;
+        align-items: center;
         justify-content: space-between;
-        padding: 12px 14px;
-        border-bottom: 1px solid #242931;
-        background: #161920;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--cp-border-subtle);
+        background: var(--cp-bg-header);
+        cursor: grab;
+      }
+
+      .cp-settings-header:active {
+        cursor: grabbing;
       }
 
       .cp-settings-title-group {
         display: flex;
-        align-items: flex-start;
-        gap: 10px;
+        align-items: center;
+        gap: 8px;
       }
 
       .cp-settings-title {
         font-size: 14px;
         font-weight: 600;
-        color: #e6edf3;
+        color: var(--cp-text-heading);
         line-height: 1.2;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .cp-settings-tabs {
+        display: flex;
+        gap: 4px;
+        padding: 8px 12px;
+        background: var(--cp-bg-header);
+        border-bottom: 1px solid var(--cp-border-subtle);
+      }
+
+      .cp-settings-tab {
+        flex: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        padding: 6px 4px;
+        font-size: 11.5px;
+        font-weight: 600;
+        color: var(--cp-text-muted);
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: 7px;
+        cursor: pointer;
+        transition: background 0.15s, color 0.15s, border-color 0.15s;
+        white-space: nowrap;
+      }
+
+      .cp-settings-tab:hover {
+        background: var(--cp-bg-surface);
+        color: var(--cp-text-strong);
+      }
+
+      .cp-settings-tab.active {
+        background: var(--cp-bg-surface);
+        color: var(--cp-text-strong);
+        border-color: var(--cp-border);
+      }
+
+      .cp-settings-section-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 14px 4px 14px;
       }
 
       .cp-settings-subtitle {
-        font-size: 11px;
-        color: #8b949e;
-        margin-top: 3px;
+        font-size: 11.5px;
+        color: var(--cp-text-muted);
+        margin-top: 2px;
       }
 
       .cp-add-format-btn {
-        background: #76c3cb;
-        color: #0d1117;
+        background: var(--cp-accent-teal);
+        color: var(--cp-accent-teal-fg);
         font-size: 11.5px;
         font-weight: 600;
         border: none;
@@ -779,7 +1114,7 @@
       }
 
       .cp-add-format-btn:hover {
-        background: #8dd6df;
+        background: var(--cp-accent-teal-hover);
       }
 
       .cp-add-format-btn:active {
@@ -787,11 +1122,11 @@
       }
 
       .cp-settings-list {
-        padding: 8px 12px;
+        padding: 8px 12px 12px 12px;
         display: flex;
         flex-direction: column;
         gap: 6px;
-        max-height: 290px;
+        max-height: 260px;
         overflow-y: auto;
       }
 
@@ -800,26 +1135,82 @@
         align-items: center;
         justify-content: space-between;
         padding: 8px 10px;
-        background: #21262d;
-        border: 1px solid #2d333b;
+        background: var(--cp-bg-surface);
+        border: 1px solid var(--cp-border);
         border-radius: 8px;
-        transition: background 0.15s;
+        transition: background 0.15s, border-color 0.15s;
       }
 
       .cp-setting-item:hover {
-        background: #262c35;
+        background: var(--cp-bg-surface-hover);
+      }
+
+      .cp-option-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 12px;
+        background: var(--cp-bg-surface);
+        border: 1px solid var(--cp-border);
+        border-radius: 8px;
+        cursor: pointer;
+        text-align: start;
+        width: 100%;
+        color: inherit;
+        transition: background 0.15s, border-color 0.15s;
+      }
+
+      .cp-option-card:hover {
+        background: var(--cp-bg-surface-hover);
+        border-color: var(--cp-border-hover);
+      }
+
+      .cp-option-card.active {
+        border-color: var(--cp-accent);
+        box-shadow: 0 0 0 1px var(--cp-accent);
+      }
+
+      .cp-option-radio {
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        border: 2px solid var(--cp-text-muted);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .cp-option-card.active .cp-option-radio {
+        border-color: var(--cp-accent);
+      }
+
+      .cp-option-card.active .cp-option-radio::after {
+        content: '';
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--cp-accent);
       }
 
       .cp-setting-item-name {
         font-size: 13px;
         font-weight: 600;
-        color: #ffffff;
+        color: var(--cp-text-strong);
       }
 
       .cp-setting-item-preview {
         font-size: 11.5px;
-        color: #8b949e;
+        color: var(--cp-text-muted);
         font-family: monospace;
+        margin-top: 2px;
+        direction: ltr;
+        unicode-bidi: isolate;
+      }
+
+      .cp-setting-item-desc {
+        font-size: 11.5px;
+        color: var(--cp-text-muted);
         margin-top: 2px;
       }
 
@@ -827,6 +1218,81 @@
         display: flex;
         align-items: center;
         gap: 10px;
+      }
+
+      /* About Tab */
+      .cp-about-body {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 200px;
+        padding: 18px 14px 12px 14px;
+      }
+
+      .cp-about-sub {
+        font-size: 12px;
+        color: var(--cp-text-muted);
+        text-align: center;
+      }
+
+      .cp-about-socials {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin: auto 0;
+        padding: 18px 0;
+        flex-wrap: wrap;
+        direction: ltr;
+      }
+
+      .cp-social-circle {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--cp-bg-surface);
+        border: 1px solid var(--cp-border);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+        transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+        text-decoration: none;
+        cursor: pointer;
+      }
+
+      .cp-social-circle:hover {
+        transform: translateY(-2px);
+        border-color: var(--cp-border-hover);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+      }
+
+      .cp-social-x {
+        color: var(--cp-text-strong);
+      }
+
+      .cp-about-copyright {
+        padding-top: 10px;
+        width: 100%;
+        text-align: center;
+        border-top: 1px solid var(--cp-border-subtle);
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--cp-text-muted);
+        direction: ltr;
+        unicode-bidi: isolate;
+      }
+
+      .cp-about-copyright a {
+        color: inherit;
+        text-decoration: none;
+        transition: color 0.15s;
+      }
+
+      .cp-about-copyright a:hover {
+        color: var(--cp-accent);
+        text-decoration: underline;
       }
 
       /* Toggle Switch */
@@ -847,7 +1313,7 @@
       .cp-slider {
         position: absolute;
         inset: 0;
-        background-color: #30363d;
+        background-color: var(--cp-switch-off);
         border-radius: 20px;
         transition: background-color 0.2s;
       }
@@ -859,18 +1325,18 @@
         width: 14px;
         left: 3px;
         bottom: 3px;
-        background-color: #c9d1d9;
+        background-color: var(--cp-switch-knob);
         border-radius: 50%;
         transition: transform 0.2s, background-color 0.2s;
       }
 
       .cp-switch input:checked + .cp-slider {
-        background-color: #76c3cb;
+        background-color: var(--cp-accent-teal);
       }
 
       .cp-switch input:checked + .cp-slider:before {
         transform: translateX(18px);
-        background-color: #0d1117;
+        background-color: var(--cp-accent-teal-fg);
       }
 
       /* Scrollbar */
@@ -881,11 +1347,11 @@
         background: transparent;
       }
       ::-webkit-scrollbar-thumb {
-        background: #30363d;
+        background: var(--cp-scroll-thumb);
         border-radius: 4px;
       }
       ::-webkit-scrollbar-thumb:hover {
-        background: #484f58;
+        background: var(--cp-scroll-thumb-hover);
       }
     `;
   }
@@ -906,6 +1372,13 @@
   // --- PICKER WORKFLOW ---
   function startPicking(dataUrl) {
     initShadowHost();
+
+    if (!dataUrl) {
+      stopPicking();
+      cardContainerEl.classList.remove('hidden');
+      showToast(t('captureFailed'), true);
+      return;
+    }
 
     // Hide any open card while picking
     cardContainerEl.classList.add('hidden');
@@ -931,6 +1404,13 @@
         cursorBadgeEl.classList.remove('visible');
       }
       updateBadgeColor({ r: 13, g: 17, b: 23 });
+    };
+    img.onerror = () => {
+      stopPicking();
+      if (cardContainerEl) {
+        cardContainerEl.classList.remove('hidden');
+        showToast(t('screenshotFailed'), true);
+      }
     };
     img.src = dataUrl;
   }
@@ -993,7 +1473,7 @@
     text.textContent = hex;
   }
 
-  function onOverlayClick(e) {
+  async function onOverlayClick(e) {
     if (!isPicking || !screenshotCtx) return;
 
     const x = Math.min(screenshotCanvas.width - 1, Math.max(0, Math.floor(e.clientX * screenshotScaleX)));
@@ -1001,24 +1481,29 @@
     const pixel = screenshotCtx.getImageData(x, y, 1, 1).data;
 
     const pickedColor = { r: pixel[0], g: pixel[1], b: pixel[2] };
-    addPickedColorToHistory(pickedColor);
+    await addPickedColorToHistory(pickedColor);
 
     stopPicking();
-
-    // Position the card near click location with viewport clamping
-    cardPosX = Math.min(window.innerWidth - 380, Math.max(20, e.clientX - 20));
-    cardPosY = Math.min(window.innerHeight - 380, Math.max(20, e.clientY - 20));
 
     currentCardView = 'picker';
     renderCard();
     cardContainerEl.classList.remove('hidden');
+
+    // Position the card near click location with accurate viewport clamping
+    const cardW = cardContainerEl.offsetWidth || 360;
+    const cardH = cardContainerEl.offsetHeight || 380;
+    cardPosX = Math.max(10, Math.min(e.clientX - 20, Math.max(10, window.innerWidth - cardW - 10)));
+    cardPosY = Math.max(10, Math.min(e.clientY - 20, Math.max(10, window.innerHeight - cardH - 10)));
+    cardContainerEl.style.left = `${cardPosX}px`;
+    cardContainerEl.style.top = `${cardPosY}px`;
   }
 
   /**
    * Called only when picking a NEW color from the screen.
    * Prepends the new color to history.
    */
-  function addPickedColorToHistory(color) {
+  async function addPickedColorToHistory(color) {
+    await storageReady;
     currentActiveColor = color;
 
     // Add to recent history (avoid duplicate)
@@ -1036,6 +1521,7 @@
   function renderCard() {
     if (!cardContainerEl) return;
 
+    applyThemeAndDirection();
     cardContainerEl.style.left = `${cardPosX}px`;
     cardContainerEl.style.top = `${cardPosY}px`;
 
@@ -1060,13 +1546,16 @@
     const formatRowsHtml = activeFormats
       .map((fmt) => {
         const val = formatValueForColor(fmt.id, currentActiveColor);
+        const safeId = escapeHtml(fmt.id);
+        const safeName = escapeHtml(fmt.name);
+        const safeVal = escapeHtml(val);
         return `
-          <div class="cp-format-row" data-format-id="${fmt.id}">
+          <div class="cp-format-row" data-format-id="${safeId}">
             <div class="cp-format-info">
-              <span class="cp-format-label">${fmt.name}</span>
-              <span class="cp-format-value" id="val-${fmt.id}">${val}</span>
+              <span class="cp-format-label">${safeName}</span>
+              <span class="cp-format-value" id="val-${safeId}">${safeVal}</span>
             </div>
-            <button class="cp-copy-btn" data-copy-val="${val}" title="Copy to clipboard">
+            <button class="cp-copy-btn" data-copy-val="${safeVal}" title="${escapeHtml(t('copyToClipboard'))}">
               ${ICONS.copy}
             </button>
           </div>
@@ -1107,10 +1596,10 @@
       <!-- Header -->
       <div class="cp-header" id="cpCardHeader">
         <div class="cp-title-wrap">
-          <img src="${LOGO_DATA_URL}" class="cp-title-logo" alt="Color Picker" />
-          <span>Color Picker</span>
+          <img src="${LOGO_DATA_URL}" class="cp-title-logo" alt="${escapeHtml(t('appTitle'))}" />
+          <span>${escapeHtml(t('appTitle'))}</span>
         </div>
-        <button class="cp-close-btn" id="cpCloseBtn" title="Close (Esc)">
+        <button class="cp-close-btn" id="cpCloseBtn" title="${escapeHtml(t('closeEsc'))}">
           ${ICONS.close}
         </button>
       </div>
@@ -1119,14 +1608,14 @@
       <div class="cp-toolbar">
         <button class="cp-pick-btn" id="cpPickAgainBtn">
           ${ICONS.dropper}
-          <span>Pick</span>
+          <span>${escapeHtml(t('pick'))}</span>
         </button>
 
         <div class="cp-history-swatches">
           ${historyHtml}
         </div>
 
-        <button class="cp-icon-btn" id="cpSettingsBtn" title="Color Formats Settings">
+        <button class="cp-icon-btn" id="cpSettingsBtn" title="${escapeHtml(t('settingsBtnTitle'))}">
           ${ICONS.gear}
         </button>
       </div>
@@ -1140,8 +1629,13 @@
 
         <!-- Formats Column -->
         <div class="cp-formats-column">
-          ${formatRowsHtml.length > 0 ? formatRowsHtml : '<div style="color:#8b949e;font-size:13px;padding:12px;">No formats enabled. Click settings ⚙️ to enable formats.</div>'}
+          ${formatRowsHtml.length > 0 ? formatRowsHtml : `<div style="color:var(--cp-text-muted);font-size:13px;padding:12px;">${escapeHtml(t('noFormatsEnabled'))}</div>`}
         </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="cp-footer">
+        <span><a href="https://github.com/hamzabellouch" target="_blank" rel="noopener noreferrer" class="cp-footer-link">hamzabellouch</a> &copy; 2026</span>
       </div>
     `;
 
@@ -1165,9 +1659,12 @@
       // Wait for next paint so the card is completely absent from viewport screenshot
       setTimeout(() => {
         chrome.runtime.sendMessage({ action: 'REQUEST_CAPTURE' }, (res) => {
-          if (res && res.dataUrl) {
-            startPicking(res.dataUrl);
+          if (chrome.runtime.lastError || !res || !res.success || !res.dataUrl) {
+            cardContainerEl.classList.remove('hidden');
+            showToast(t('captureFailed'), true);
+            return;
           }
+          startPicking(res.dataUrl);
         });
       }, 60);
     });
@@ -1214,54 +1711,174 @@
   }
 
   /**
-   * Render the Settings View ("Color formats" - Image 3)
+   * Render the Settings View (1. Language, 2. Color formats, 3. Theme)
    */
   function renderSettingsView() {
-    const formatItemsHtml = colorFormats
-      .map((fmt, idx) => {
-        const isChecked = fmt.enabled ? 'checked' : '';
-        const previewVal = formatValueForColor(fmt.id, currentActiveColor) || fmt.example;
-        return `
-          <div class="cp-setting-item" data-id="${fmt.id}" data-idx="${idx}">
-            <div>
-              <div class="cp-setting-item-name">${fmt.name}</div>
-              <div class="cp-setting-item-preview">${previewVal}</div>
-            </div>
-            <div class="cp-setting-controls">
-              <label class="cp-switch">
-                <input type="checkbox" data-format-id="${fmt.id}" class="cp-format-toggle" ${isChecked}>
-                <span class="cp-slider"></span>
-              </label>
-              <button class="cp-icon-btn cp-format-more-btn" data-format-id="${fmt.id}" data-idx="${idx}" title="Options">
-                ${ICONS.more}
-              </button>
-            </div>
+    let tabContentHtml = '';
+
+    if (currentSettingsTab === 'language') {
+      const langs = [
+        { id: 'en', name: t('langEn'), desc: t('langEnDesc') },
+        { id: 'ar', name: t('langAr'), desc: t('langArDesc') },
+        { id: 'fr', name: t('langFr'), desc: t('langFrDesc') },
+      ];
+      tabContentHtml = `
+        <div class="cp-settings-section-head">
+          <div>
+            <div class="cp-setting-item-name">${escapeHtml(t('languageHeading'))}</div>
+            <div class="cp-settings-subtitle">${escapeHtml(t('languageSub'))}</div>
           </div>
-        `;
-      })
-      .join('');
+        </div>
+        <div class="cp-settings-list">
+          ${langs
+            .map(
+              (lang) => `
+              <button class="cp-option-card ${currentLanguage === lang.id ? 'active' : ''}" data-lang="${lang.id}">
+                <div>
+                  <div class="cp-setting-item-name">${escapeHtml(lang.name)}</div>
+                  <div class="cp-setting-item-desc">${escapeHtml(lang.desc)}</div>
+                </div>
+                <span class="cp-option-radio"></span>
+              </button>
+            `
+            )
+            .join('')}
+        </div>
+      `;
+    } else if (currentSettingsTab === 'formats') {
+      const formatItemsHtml = colorFormats
+        .map((fmt, idx) => {
+          const isChecked = fmt.enabled ? 'checked' : '';
+          const previewVal = formatValueForColor(fmt.id, currentActiveColor) || fmt.example;
+          const safeId = escapeHtml(fmt.id);
+          const safeName = escapeHtml(fmt.name);
+          const safePreview = escapeHtml(previewVal);
+          return `
+            <div class="cp-setting-item" data-id="${safeId}" data-idx="${idx}">
+              <div>
+                <div class="cp-setting-item-name">${safeName}</div>
+                <div class="cp-setting-item-preview">${safePreview}</div>
+              </div>
+              <div class="cp-setting-controls">
+                <label class="cp-switch">
+                  <input type="checkbox" data-format-id="${safeId}" class="cp-format-toggle" ${isChecked}>
+                  <span class="cp-slider"></span>
+                </label>
+                <button class="cp-icon-btn cp-format-more-btn" data-format-id="${safeId}" data-idx="${idx}" title="${escapeHtml(t('optionsTitle'))}">
+                  ${ICONS.more}
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      tabContentHtml = `
+        <div class="cp-settings-section-head">
+          <div>
+            <div class="cp-setting-item-name">${escapeHtml(t('formatsHeading'))}</div>
+            <div class="cp-settings-subtitle">${escapeHtml(t('formatsSub'))}</div>
+          </div>
+          <button class="cp-add-format-btn" id="cpAddFormatBtn">
+            ${escapeHtml(t('addNewFormat'))}
+          </button>
+        </div>
+        <div class="cp-settings-list">
+          ${formatItemsHtml}
+        </div>
+      `;
+    } else if (currentSettingsTab === 'theme') {
+      const themes = [
+        { id: 'system', name: t('themeSystem'), desc: t('themeSystemDesc') },
+        { id: 'dark', name: t('themeDark'), desc: t('themeDarkDesc') },
+        { id: 'light', name: t('themeLight'), desc: t('themeLightDesc') },
+      ];
+      tabContentHtml = `
+        <div class="cp-settings-section-head">
+          <div>
+            <div class="cp-setting-item-name">${escapeHtml(t('themeHeading'))}</div>
+            <div class="cp-settings-subtitle">${escapeHtml(t('themeSub'))}</div>
+          </div>
+        </div>
+        <div class="cp-settings-list">
+          ${themes
+            .map(
+              (th) => `
+              <button class="cp-option-card ${currentTheme === th.id ? 'active' : ''}" data-theme="${th.id}">
+                <div>
+                  <div class="cp-setting-item-name">${escapeHtml(th.name)}</div>
+                  <div class="cp-setting-item-desc">${escapeHtml(th.desc)}</div>
+                </div>
+                <span class="cp-option-radio"></span>
+              </button>
+            `
+            )
+            .join('')}
+        </div>
+      `;
+    } else if (currentSettingsTab === 'about') {
+      tabContentHtml = `
+        <div class="cp-about-body">
+          <div class="cp-about-sub">${escapeHtml(t('aboutSub'))}</div>
+          <div class="cp-about-socials">
+            <a class="cp-social-circle" href="https://www.linkedin.com/in/hamzabellouch" target="_blank" rel="noopener noreferrer" title="LinkedIn">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="#0A66C2"><path d="M6.94 20.45H3.56V9h3.38v11.45zM5.25 7.51a1.96 1.96 0 1 1 0-3.92 1.96 1.96 0 0 1 0 3.92zM20.45 20.45h-3.38v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.7V9h3.24v1.56h.05c.45-.86 1.56-1.76 3.21-1.76 3.43 0 4.25 2.26 4.25 5.2v6.45z"/></svg>
+            </a>
+            <a class="cp-social-circle" href="https://whatsapp.com/channel/0029Vb7MArw0LKZMpjjqOk2P" target="_blank" rel="noopener noreferrer" title="WhatsApp">
+              <svg width="21" height="21" viewBox="0 0 24 24"><path fill="#25D366" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2z"/><path fill="#ffffff" d="M16.6 14.3c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1-.2.2-.6.8-.8.9-.1.2-.3.2-.5.1-.3-.1-1.1-.4-2.1-1.3-.8-.7-1.3-1.5-1.4-1.8-.1-.2 0-.4.1-.5l.4-.4c.1-.1.2-.3.2-.4.1-.1 0-.3 0-.4s-.5-1.3-.7-1.7c-.2-.4-.4-.4-.5-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 2s.9 2.3 1 2.4c.1.2 1.7 2.6 4.1 3.6.6.3 1 .4 1.4.5.6.2 1.1.2 1.5.1.5-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1-.1-.1-.2-.2-.5-.3z"/></svg>
+            </a>
+            <a class="cp-social-circle" href="https://facebook.com/hamzabellouch1" target="_blank" rel="noopener noreferrer" title="Facebook">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="#1877F2"><path d="M15.12 5.32H17V2.14A26.11 26.11 0 0 0 14.26 2c-2.72 0-4.58 1.66-4.58 4.7v2.62H6.61v3.56h3.07V22h3.68v-9.12h3.06l.46-3.56h-3.52V7.05c0-1.05.29-1.73 1.76-1.73z"/></svg>
+            </a>
+            <a class="cp-social-circle" href="https://instagram.com/hamzabellouch0" target="_blank" rel="noopener noreferrer" title="Instagram">
+              <svg width="18" height="18" viewBox="0 0 24 24"><defs><linearGradient id="cpIgGrad" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#F58529"/><stop offset="50%" stop-color="#DD2A7B"/><stop offset="100%" stop-color="#8134AF"/></linearGradient></defs><path fill="url(#cpIgGrad)" d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>
+            </a>
+            <a class="cp-social-circle cp-social-x" href="https://twitter.com/hamzabellouch0" target="_blank" rel="noopener noreferrer" title="X">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg>
+            </a>
+            <a class="cp-social-circle" href="https://t.me/hammzabellouch" target="_blank" rel="noopener noreferrer" title="Telegram">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="#26A5E4"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+            </a>
+          </div>
+          <div class="cp-about-copyright">
+            <a href="https://github.com/hamzabellouch" target="_blank" rel="noopener noreferrer">hamzabellouch</a> &copy; 2026
+          </div>
+        </div>
+      `;
+    }
 
     cardContainerEl.innerHTML = `
       <!-- Header -->
       <div class="cp-settings-header" id="cpCardHeader">
         <div class="cp-settings-title-group">
-          <button class="cp-icon-btn" id="cpSettingsBackBtn" title="Back to Picker">
+          <button class="cp-icon-btn" id="cpSettingsBackBtn" title="${escapeHtml(t('backToPicker'))}">
             ${ICONS.back}
           </button>
-          <div>
-            <div class="cp-settings-title">${ICONS.list} Color formats</div>
-            <div class="cp-settings-subtitle">Configure the color formats (edit, delete, hide, reorder them)</div>
-          </div>
+          <div class="cp-settings-title">${ICONS.gear} ${escapeHtml(t('settingsTitle'))}</div>
         </div>
-        <button class="cp-add-format-btn" id="cpAddFormatBtn">
-          Add new format
+        <button class="cp-close-btn" id="cpCloseBtn" title="${escapeHtml(t('closeEsc'))}">
+          ${ICONS.close}
         </button>
       </div>
 
-      <!-- Formats List -->
-      <div class="cp-settings-list">
-        ${formatItemsHtml}
+      <!-- 4 Settings Tabs: Color formats | Language | Theme | About -->
+      <div class="cp-settings-tabs" role="tablist">
+        <button class="cp-settings-tab ${currentSettingsTab === 'formats' ? 'active' : ''}" data-tab="formats" role="tab">
+          ${escapeHtml(t('tabFormats'))}
+        </button>
+        <button class="cp-settings-tab ${currentSettingsTab === 'language' ? 'active' : ''}" data-tab="language" role="tab">
+          ${escapeHtml(t('tabLanguage'))}
+        </button>
+        <button class="cp-settings-tab ${currentSettingsTab === 'theme' ? 'active' : ''}" data-tab="theme" role="tab">
+          ${escapeHtml(t('tabTheme'))}
+        </button>
+        <button class="cp-settings-tab ${currentSettingsTab === 'about' ? 'active' : ''}" data-tab="about" role="tab">
+          ${escapeHtml(t('tabAbout'))}
+        </button>
       </div>
+
+      <!-- Active Tab Content -->
+      ${tabContentHtml}
     `;
 
     attachSettingsViewEvents();
@@ -1276,6 +1893,41 @@
     backBtn.addEventListener('click', () => {
       currentCardView = 'picker';
       renderCard();
+    });
+
+    // Close button
+    const closeBtn = shadowRoot.getElementById('cpCloseBtn');
+    closeBtn.addEventListener('click', closeCard);
+
+    // Settings Tabs
+    const tabBtns = shadowRoot.querySelectorAll('.cp-settings-tab');
+    tabBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentSettingsTab = btn.dataset.tab;
+        renderSettingsView();
+      });
+    });
+
+    // Language options
+    const langBtns = shadowRoot.querySelectorAll('.cp-option-card[data-lang]');
+    langBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentLanguage = btn.dataset.lang;
+        chrome.storage.local.set({ language: currentLanguage });
+        applyThemeAndDirection();
+        renderSettingsView();
+      });
+    });
+
+    // Theme options
+    const themeBtns = shadowRoot.querySelectorAll('.cp-option-card[data-theme]');
+    themeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentTheme = btn.dataset.theme;
+        chrome.storage.local.set({ theme: currentTheme });
+        applyThemeAndDirection();
+        renderSettingsView();
+      });
     });
 
     // Format toggles
@@ -1295,29 +1947,28 @@
     // More options button (...)
     const moreBtns = shadowRoot.querySelectorAll('.cp-format-more-btn');
     moreBtns.forEach((btn) => {
-      btn.addEventListener('click', (e) => {
-        const formatId = btn.dataset.formatId;
+      btn.addEventListener('click', () => {
         const idx = parseInt(btn.dataset.idx, 10);
         const fmt = colorFormats[idx];
         if (!fmt) return;
 
         const action = prompt(
-          `Format: ${fmt.name}\n1. Type "top" to move to top\n${fmt.id.startsWith('CUSTOM_') ? '2. Type "delete" to delete format\n' : ''}3. Type "copy" to copy sample value`,
+          t('promptFormatAction')(fmt.name, fmt.id.startsWith('CUSTOM_')),
           'top'
         );
 
         if (!action) return;
 
-        if (action.toLowerCase() === 'top' && idx > 0) {
+        if (action.trim().toLowerCase() === 'top' && idx > 0) {
           colorFormats.splice(idx, 1);
           colorFormats.unshift(fmt);
           chrome.storage.local.set({ colorFormats });
           renderSettingsView();
-        } else if (action.toLowerCase() === 'delete' && fmt.id.startsWith('CUSTOM_')) {
+        } else if (action.trim().toLowerCase() === 'delete' && fmt.id.startsWith('CUSTOM_')) {
           colorFormats.splice(idx, 1);
           chrome.storage.local.set({ colorFormats });
           renderSettingsView();
-        } else if (action.toLowerCase() === 'copy') {
+        } else if (action.trim().toLowerCase() === 'copy') {
           const val = formatValueForColor(fmt.id, currentActiveColor);
           copyToClipboard(val, null);
         }
@@ -1326,27 +1977,26 @@
 
     // Add format button
     const addBtn = shadowRoot.getElementById('cpAddFormatBtn');
-    addBtn.addEventListener('click', () => {
-      const name = prompt('Enter format name (e.g. RGBA Float, Swift UIColor):');
-      if (!name) return;
-      const template = prompt(
-        'Enter format template using {r}, {g}, {b}, or {hex}:\nExample: rgba({r}, {g}, {b}, 1.0)',
-        'rgba({r}, {g}, {b}, 1.0)'
-      );
-      if (!template) return;
+    if (addBtn) {
+      addBtn.addEventListener('click', () => {
+        const name = prompt(t('promptFormatName'));
+        if (!name) return;
+        const template = prompt(t('promptFormatTemplate'), 'rgba({r}, {g}, {b}, 1.0)');
+        if (!template) return;
 
-      const newId = 'CUSTOM_' + Date.now();
-      colorFormats.push({
-        id: newId,
-        name: name.trim(),
-        enabled: true,
-        template: template.trim(),
-        example: template.replace(/{r}/g, '255').replace(/{g}/g, '228').replace(/{b}/g, '181').replace(/{hex}/g, 'ffe4b5'),
+        const newId = 'CUSTOM_' + Date.now();
+        colorFormats.push({
+          id: newId,
+          name: name.trim(),
+          enabled: true,
+          template: template.trim(),
+          example: template.replace(/{r}/g, '255').replace(/{g}/g, '228').replace(/{b}/g, '181').replace(/{hex}/g, 'ffe4b5'),
+        });
+
+        chrome.storage.local.set({ colorFormats });
+        renderSettingsView();
       });
-
-      chrome.storage.local.set({ colorFormats });
-      renderSettingsView();
-    });
+    }
   }
 
   // --- CARD DRAGGING ---
@@ -1360,8 +2010,10 @@
 
   function onCardDragMove(e) {
     if (!isDraggingCard || !cardContainerEl) return;
-    cardPosX = Math.max(10, Math.min(window.innerWidth - 370, e.clientX - dragStartX));
-    cardPosY = Math.max(10, Math.min(window.innerHeight - 380, e.clientY - dragStartY));
+    const cardW = cardContainerEl.offsetWidth || 360;
+    const cardH = cardContainerEl.offsetHeight || 380;
+    cardPosX = Math.max(10, Math.min(e.clientX - dragStartX, Math.max(10, window.innerWidth - cardW - 10)));
+    cardPosY = Math.max(10, Math.min(e.clientY - dragStartY, Math.max(10, window.innerHeight - cardH - 10)));
     cardContainerEl.style.left = `${cardPosX}px`;
     cardContainerEl.style.top = `${cardPosY}px`;
   }
@@ -1371,33 +2023,71 @@
   }
 
   // --- CLIPBOARD & TOAST ---
-  async function copyToClipboard(text, btnElement) {
+  function fallbackCopyText(text) {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.top = '-9999px';
+    textarea.style.left = '-9999px';
+    document.body.appendChild(textarea);
+    textarea.select();
+    let copied = false;
     try {
-      await navigator.clipboard.writeText(text);
-
-      // Visual feedback on button
-      if (btnElement) {
-        btnElement.innerHTML = ICONS.check;
-        btnElement.classList.add('copied');
-        setTimeout(() => {
-          btnElement.innerHTML = ICONS.copy;
-          btnElement.classList.remove('copied');
-        }, 1500);
-      }
-
-      showToast(`Copied ${text}`);
-    } catch (err) {
-      console.error('Failed to copy to clipboard:', err);
+      copied = document.execCommand('copy');
+    } catch (_) {
+      copied = false;
     }
+    textarea.remove();
+    return copied;
   }
 
-  function showToast(message) {
+  async function copyToClipboard(text, btnElement) {
+    let copied = false;
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        await navigator.clipboard.writeText(text);
+        copied = true;
+      }
+    } catch (_) {
+      copied = false;
+    }
+
+    if (!copied) {
+      copied = fallbackCopyText(text);
+    }
+
+    if (!copied) {
+      showToast(t('copyFailed'), true);
+      return;
+    }
+
+    // Visual feedback on button
+    if (btnElement) {
+      if (btnElement._copyTimer) {
+        clearTimeout(btnElement._copyTimer);
+      }
+      btnElement.innerHTML = ICONS.check;
+      btnElement.classList.add('copied');
+      btnElement._copyTimer = setTimeout(() => {
+        if (btnElement.isConnected) {
+          btnElement.innerHTML = ICONS.copy;
+          btnElement.classList.remove('copied');
+        }
+        btnElement._copyTimer = null;
+      }, 1500);
+    }
+
+    showToast(`${t('copiedPrefix')} ${text}`);
+  }
+
+  function showToast(message, isError = false) {
     if (!cardContainerEl) return;
     const oldToast = cardContainerEl.querySelector('.cp-toast');
     if (oldToast) oldToast.remove();
 
     const toast = document.createElement('div');
-    toast.className = 'cp-toast';
+    toast.className = isError ? 'cp-toast error' : 'cp-toast';
     toast.textContent = message;
     cardContainerEl.appendChild(toast);
 
@@ -1416,8 +2106,12 @@
   function onKeyDown(e) {
     if (e.key === 'Escape') {
       if (isPicking) {
+        e.preventDefault();
+        e.stopPropagation();
         stopPicking();
       } else if (cardContainerEl && !cardContainerEl.classList.contains('hidden')) {
+        e.preventDefault();
+        e.stopPropagation();
         closeCard();
       }
     }
