@@ -1810,7 +1810,7 @@
             </a>
           </div>
           <div class="cp-about-copyright">
-            <a href="https://github.com/hamzabellouch" target="_blank" rel="noopener noreferrer">hamzabellouch</a> &copy; 2026
+            <a href="https://github.com/hamzabellouch" target="_blank" rel="noopener noreferrer">hamzabellouch</a> &copy; 2027
           </div>
         </div>
       `;

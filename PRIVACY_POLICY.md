@@ -1,6 +1,6 @@
 # Privacy Policy - Color Picker
 
-Last Updated: October 25, 2026
+Last Updated: October 25, 2027
 
 
 ### 0. Rule 0: Disclaimer on Modified Builds, External Packages & Unofficial Forks:
